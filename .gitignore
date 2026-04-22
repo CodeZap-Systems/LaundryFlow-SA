@@ -1,0 +1,28 @@
+node_modules
+.env
+.env.*
+!.env.example
+!.env*.example
+.next
+dist
+prisma/migrations
+
+# Local databases and dumps
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+
+# Prisma generated config artifacts
+backend/prisma.config.js
+backend/prisma.config.js.map
+backend/prisma.config.d.ts
+backend/prisma.config.d.ts.map
+backend/prisma/prisma.config.js
+backend/prisma/prisma.config.js.map
+backend/prisma/prisma.config.d.ts
+backend/prisma/prisma.config.d.ts.map
+
+# Backend local database files
+backend/prisma/dev.db
+backend/prisma/test.db

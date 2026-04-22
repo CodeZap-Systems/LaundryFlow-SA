@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "ms-vscode.vscode-typescript-next",
+    "prisma.prisma",
+    "formulahendry.code-runner",
+    "ms-dotnettools.vscode-dotnet-runtime",
+    "thunder-client.thunder-client",
+    "ms-azuretools.vscode-docker"
+  ]
+}

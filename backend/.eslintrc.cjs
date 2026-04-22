@@ -1,0 +1,25 @@
+module.exports = {
+  root: true,
+  env: { node: true, es2021: true },
+  parser: "@typescript-eslint/parser",
+  parserOptions: {
+    ecmaVersion: 2021,
+    sourceType: "module",
+    project: false,
+  },
+  plugins: ["@typescript-eslint"],
+  extends: ["eslint:recommended", "plugin:@typescript-eslint/recommended"],
+  ignorePatterns: ["dist/**", "**/*.d.ts", "**/*.map"],
+  rules: {
+    "@typescript-eslint/no-explicit-any": "off",
+    "@typescript-eslint/ban-ts-comment": "off",
+    "@typescript-eslint/ban-types": "off",
+    "@typescript-eslint/no-unused-vars": "off",
+    "@typescript-eslint/no-var-requires": "off",
+    "no-useless-catch": "off",
+    "prefer-const": "off",
+    "no-inner-declarations": "off",
+    "no-case-declarations": "off",
+    "no-useless-escape": "off",
+  },
+};

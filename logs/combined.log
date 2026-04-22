@@ -1,0 +1,66 @@
+{"level":"info","message":"🚀 LaundryFlow API Server running on port 3015","service":"laundryflow-api","timestamp":"2026-03-31 21:30:39"}
+{"level":"info","message":"📚 API Documentation available at http://localhost:3015/api","service":"laundryflow-api","timestamp":"2026-03-31 21:30:39"}
+{"level":"info","message":"💚 Health check at http://localhost:3015/health","service":"laundryflow-api","timestamp":"2026-03-31 21:30:39"}
+{"level":"info","message":"Environment: production","service":"laundryflow-api","timestamp":"2026-03-31 21:30:39"}
+{"level":"info","message":"GET /health 200 7ms","service":"laundryflow-api","timestamp":"2026-03-31 21:34:07"}
+{"level":"info","message":"GET /api/health 200 1ms","service":"laundryflow-api","timestamp":"2026-03-31 21:34:10"}
+{"level":"info","message":"GET /appointments 401 6ms","service":"laundryflow-api","timestamp":"2026-04-13 12:43:47"}
+{"level":"info","message":"GET /leads 401 1ms","service":"laundryflow-api","timestamp":"2026-04-13 12:43:47"}
+{"level":"info","message":"GET /health 200 1ms","service":"laundryflow-api","timestamp":"2026-04-13 12:43:47"}
+{"level":"info","message":"GET /stylists 200 101ms","service":"laundryflow-api","timestamp":"2026-04-13 12:43:47"}
+{"level":"info","message":"GET / 500 143ms","service":"laundryflow-api","timestamp":"2026-04-13 12:43:47"}
+{"level":"info","message":"GET /categories 200 165ms","service":"laundryflow-api","timestamp":"2026-04-13 12:43:47"}
+{"level":"info","message":"GET /queue 200 184ms","service":"laundryflow-api","timestamp":"2026-04-13 12:43:47"}
+{"level":"info","message":"GET /bays 200 188ms","service":"laundryflow-api","timestamp":"2026-04-13 12:43:47"}
+{"level":"info","message":"GET /stats 200 217ms","service":"laundryflow-api","timestamp":"2026-04-13 12:43:47"}
+{"level":"info","message":"GET /providers 200 219ms","service":"laundryflow-api","timestamp":"2026-04-13 12:43:47"}
+{"level":"info","message":"🚀 LaundryFlow API Server running on port 3001","service":"laundryflow-api","timestamp":"2026-04-13 23:04:34"}
+{"level":"info","message":"📚 API Documentation available at http://localhost:3001/api","service":"laundryflow-api","timestamp":"2026-04-13 23:04:34"}
+{"level":"info","message":"💚 Health check at http://localhost:3001/health","service":"laundryflow-api","timestamp":"2026-04-13 23:04:34"}
+{"level":"info","message":"Environment: development","service":"laundryflow-api","timestamp":"2026-04-13 23:04:34"}
+{"level":"info","message":"GET /health 200 8ms","service":"laundryflow-api","timestamp":"2026-04-13 23:04:59"}
+{"level":"info","message":"GET /health 200 1ms","service":"laundryflow-api","timestamp":"2026-04-13 23:07:18"}
+{"level":"info","message":"🚀 LaundryFlow API Server running on port 3001","service":"laundryflow-api","timestamp":"2026-04-13 23:07:39"}
+{"level":"info","message":"📚 API Documentation available at http://localhost:3001/api","service":"laundryflow-api","timestamp":"2026-04-13 23:07:39"}
+{"level":"info","message":"💚 Health check at http://localhost:3001/health","service":"laundryflow-api","timestamp":"2026-04-13 23:07:39"}
+{"level":"info","message":"Environment: development","service":"laundryflow-api","timestamp":"2026-04-13 23:07:39"}
+{"level":"info","message":"GET /health 200 4ms","service":"laundryflow-api","timestamp":"2026-04-13 23:08:14"}
+{"level":"info","message":"POST /signers/verify-contact 404 254ms","service":"laundryflow-api","timestamp":"2026-04-13 23:08:34"}
+{"level":"error","message":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","method":"POST","service":"laundryflow-api","stack":"SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n    at JSON.parse (<anonymous>)\n    at parse (c:\\Users\\HOME\\LaundryFlow-SA\\backend\\node_modules\\body-parser\\lib\\types\\json.js:92:19)\n    at c:\\Users\\HOME\\LaundryFlow-SA\\backend\\node_modules\\body-parser\\lib\\read.js:128:18\n    at AsyncResource.runInAsyncScope (node:async_hooks:214:14)\n    at invokeCallback (c:\\Users\\HOME\\LaundryFlow-SA\\backend\\node_modules\\raw-body\\index.js:238:16)\n    at done (c:\\Users\\HOME\\LaundryFlow-SA\\backend\\node_modules\\raw-body\\index.js:227:7)\n    at IncomingMessage.onEnd (c:\\Users\\HOME\\LaundryFlow-SA\\backend\\node_modules\\raw-body\\index.js:287:7)\n    at IncomingMessage.emit (node:events:508:28)\n    at endReadableNT (node:internal/streams/readable:1701:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)","statusCode":400,"timestamp":"2026-04-13 23:08:49","url":"/api/sigadoc/signers/verify-contact"}
+{"level":"info","message":"🚀 LaundryFlow API Server running on port 3001","service":"laundryflow-api","timestamp":"2026-04-13 23:21:39"}
+{"level":"info","message":"📚 API Documentation available at http://localhost:3001/api","service":"laundryflow-api","timestamp":"2026-04-13 23:21:39"}
+{"level":"info","message":"💚 Health check at http://localhost:3001/health","service":"laundryflow-api","timestamp":"2026-04-13 23:21:39"}
+{"level":"info","message":"Environment: development","service":"laundryflow-api","timestamp":"2026-04-13 23:21:39"}
+{"level":"info","message":"POST /login 200 266ms","service":"laundryflow-api","timestamp":"2026-04-13 23:22:01"}
+{"level":"info","message":"POST /documents 201 71ms","service":"laundryflow-api","timestamp":"2026-04-13 23:22:01"}
+{"level":"info","message":"POST /signers/verify-contact 200 23ms","service":"laundryflow-api","timestamp":"2026-04-13 23:22:01"}
+{"level":"info","message":"POST /signers/cmnxp7cuv0003uhog6u37huuj/sign 200 292ms","service":"laundryflow-api","timestamp":"2026-04-13 23:22:01"}
+{"level":"info","message":"GET /documents/cmnxp7cun0001uhog1uyny7h4/status 200 7ms","service":"laundryflow-api","timestamp":"2026-04-13 23:22:01"}
+{"level":"info","message":"GET /documents/cmnxp7cun0001uhog1uyny7h4/download 200 13ms","service":"laundryflow-api","timestamp":"2026-04-13 23:22:01"}
+{"level":"info","message":"POST /login 200 308ms","service":"laundryflow-api","timestamp":"2026-04-14 00:58:00"}
+{"level":"info","message":"POST /documents 201 56ms","service":"laundryflow-api","timestamp":"2026-04-14 00:58:00"}
+{"level":"info","message":"POST /signers/verify-contact 200 15ms","service":"laundryflow-api","timestamp":"2026-04-14 00:58:00"}
+{"level":"info","message":"POST /signers/cmnxsmswd000huhog32upw67w/sign 200 63ms","service":"laundryflow-api","timestamp":"2026-04-14 00:58:00"}
+{"level":"info","message":"GET /documents/cmnxsmsw1000fuhog93ic89lp/status 200 7ms","service":"laundryflow-api","timestamp":"2026-04-14 00:58:00"}
+{"level":"info","message":"GET /documents/cmnxsmsw1000fuhog93ic89lp/download 200 10ms","service":"laundryflow-api","timestamp":"2026-04-14 00:58:00"}
+{"level":"info","message":"POST /login 200 197ms","service":"laundryflow-api","timestamp":"2026-04-14 05:11:22"}
+{"level":"info","message":"POST /documents 201 55ms","service":"laundryflow-api","timestamp":"2026-04-14 05:11:22"}
+{"level":"info","message":"POST /signers/verify-contact 200 15ms","service":"laundryflow-api","timestamp":"2026-04-14 05:11:22"}
+{"level":"info","message":"POST /signers/cmny1omqo000vuhogex52esmd/sign 200 63ms","service":"laundryflow-api","timestamp":"2026-04-14 05:11:22"}
+{"level":"info","message":"GET /documents/cmny1omqd000tuhogdzgymlqy/status 200 7ms","service":"laundryflow-api","timestamp":"2026-04-14 05:11:22"}
+{"level":"info","message":"GET /documents/cmny1omqd000tuhogdzgymlqy/download 200 10ms","service":"laundryflow-api","timestamp":"2026-04-14 05:11:22"}
+{"level":"info","message":"GET /health 200 3ms","service":"laundryflow-api","timestamp":"2026-04-14 05:24:43"}
+{"level":"info","message":"POST /api/sigadoc/login 404 2ms","service":"laundryflow-api","timestamp":"2026-04-14 05:27:13"}
+{"level":"info","message":"POST /login 200 175ms","service":"laundryflow-api","timestamp":"2026-04-14 05:28:22"}
+{"level":"info","message":"POST /documents 201 50ms","service":"laundryflow-api","timestamp":"2026-04-14 05:28:22"}
+{"level":"info","message":"POST /signers/verify-contact 200 9ms","service":"laundryflow-api","timestamp":"2026-04-14 05:28:22"}
+{"level":"info","message":"POST /signers/cmny2ahne0019uhogphl9bb7t/sign 200 42ms","service":"laundryflow-api","timestamp":"2026-04-14 05:28:22"}
+{"level":"info","message":"GET /documents/cmny2ahmx0017uhog6fp7gqh5/status 200 5ms","service":"laundryflow-api","timestamp":"2026-04-14 05:28:22"}
+{"level":"info","message":"POST /login 200 84ms","service":"laundryflow-api","timestamp":"2026-04-14 05:29:16"}
+{"level":"info","message":"POST /documents 201 15ms","service":"laundryflow-api","timestamp":"2026-04-14 05:29:16"}
+{"level":"info","message":"POST /signers/verify-contact 200 8ms","service":"laundryflow-api","timestamp":"2026-04-14 05:29:16"}
+{"level":"info","message":"POST /signers/cmny2bnc3001nuhogc44lpya2/sign 200 41ms","service":"laundryflow-api","timestamp":"2026-04-14 05:29:16"}
+{"level":"info","message":"GET /documents/cmny2bnc2001luhoga2kbj72o/status 200 6ms","service":"laundryflow-api","timestamp":"2026-04-14 05:29:16"}
+{"level":"info","message":"GET /documents/cmny2bnc2001luhoga2kbj72o/download 200 9ms","service":"laundryflow-api","timestamp":"2026-04-14 05:29:16"}
+{"level":"info","message":"GET / 404 8ms","service":"laundryflow-api","timestamp":"2026-04-14 05:40:19"}
+{"level":"info","message":"GET /favicon.ico 404 0ms","service":"laundryflow-api","timestamp":"2026-04-14 05:40:19"}

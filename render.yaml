@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: laundryflow-backend
+    env: node
+    plan: free
+    buildCommand: cd backend && npm install && npx prisma generate && npx prisma migrate deploy
+    startCommand: cd backend && node src/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        scope: build,runtime
+      - key: JWT_SECRET
+        scope: runtime
+      - key: PORT
+        value: "3001"
+      - key: WHATSAPP_TOKEN
+        scope: runtime
+      - key: PAYFAST_MERCHANT_ID
+        scope: runtime
+
+  - type: web
+    name: laundryflow-bot
+    env: node
+    plan: free
+    buildCommand: cd bot && npm install
+    startCommand: cd bot && node index.js
+    healthCheckPath: /health
+    envVars:
+      - key: WHATSAPP_TOKEN
+        scope: runtime
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        scope: runtime
+      - key: BACKEND_URL
+        value: "https://laundryflow-backend.onrender.com"
+      - key: VERIFY_TOKEN
+        scope: runtime
+      - key: PORT
+        value: "3002"

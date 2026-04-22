@@ -1,0 +1,1 @@
+{"version":3,"file":"notificationService.js","sourceRoot":"","sources":["notificationService.ts"],"names":[],"mappings":";AAAA,qDAAqD;;AAErD,MAAM,mBAAmB,GAAG;IAC1B,KAAK,CAAC,OAAO,CAAC,KAAa,EAAE,OAAe;QAC1C,wDAAwD;QACxD,OAAO,CAAC,GAAG,CAAC,aAAa,KAAK,eAAe,OAAO,EAAE,CAAC,CAAC;QACxD,OAAO,IAAI,CAAC;IACd,CAAC;CACF,CAAC;AAEF,kBAAe,mBAAmB,CAAC"}

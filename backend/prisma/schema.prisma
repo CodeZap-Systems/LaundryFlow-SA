@@ -1,0 +1,905 @@
+model Stylist {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessStylists", fields: [businessId], references: [id], onDelete: Cascade)
+  userId          String   @unique
+  user            User     @relation("StylistProfile", fields: [userId], references: [id], onDelete: Cascade)
+  specialties     String   // JSON array: ["HAIR_CUT", "HAIR_STYLING", "MAKEUP"]
+  bio             String?
+  profileImage    String?
+  rating          Float    @default(5.0)
+  totalReviews    Int      @default(0)
+  isAvailable     Boolean  @default(true)
+  yearsExperience Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  bookings        Booking[]
+  reviews         Review[]
+  slots           AvailabilitySlot[]
+
+  @@map("stylists")
+  @@index([businessId])
+}
+
+model BeautyService {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessBeautyServices", fields: [businessId], references: [id], onDelete: Cascade)
+  name            String
+  serviceType     BeautyServiceType
+  description     String?
+  basePrice       Float
+  estimatedTime   Int      // in minutes
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  bookings        Booking[]
+
+  @@map("beauty_services")
+  @@index([businessId])
+  @@unique([businessId, serviceType])
+}
+model Business {
+  id                     String       @id @default(cuid())
+  name                   String
+  ownerName              String?
+  phone                  String?
+  email                  String?
+  location               String?
+  city                   String?
+  whatsappPhone          String?
+  vertical               String?
+  
+  // ============ SAGE ACCOUNTING ============
+  sageBusinessId         String?
+  sageMerchantId         String?
+  sageCompanyId          String?
+  sageMode               String?      @default("test")
+  sageInvoiceSyncEnabled Boolean      @default(true)
+  sageApiKey             String?
+  sageUsername           String?
+  sagePassword           String?
+  
+  // ============ PAYFAST CONFIGURATION ============
+  payfastMerchantId      String?
+  payfastMerchantKey     String?
+  payfastPassphrase      String?
+  payfastMode            String?      @default("test")
+  payfastEnabled         Boolean      @default(false)
+  
+  // ============ VODAPAY CONFIGURATION ============
+  vodapayApiKey          String?
+  vodapayApiSecret       String?
+  vodapayMerchantId      String?
+  vodapayMode            String?      @default("test")
+  vodapayEnabled         Boolean      @default(false)
+  
+  // ============ PAYSTACK CONFIGURATION (Future) ============
+  paystackPublicKey      String?
+  paystackSecretKey      String?
+  paystackMode           String?      @default("test")
+  paystackEnabled        Boolean      @default(false)
+  
+  // ============ CAPITEC CONFIGURATION (Future) ============
+  capitecMerchantId      String?
+  capitecApiKey          String?
+  capitecMode            String?      @default("test")
+  capitecEnabled         Boolean      @default(false)
+  
+  // ============ QR CODE & NOTIFICATIONS ============
+  qrCodeEnabled          Boolean      @default(false)
+  notifyOnPaymentSuccess Boolean      @default(true)
+  notifyOnPaymentFail    Boolean      @default(true)
+  notifyOnPaymentPending Boolean      @default(false)
+  
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+  
+  users                  User[]       @relation("BusinessUsers")
+  orders                 Order[]      @relation("BusinessOrders")
+  bulkPickups            BulkPickup[] @relation("BusinessOrders")
+  paymentNotifications   PaymentNotification[] @relation("BusinessPaymentNotifications")
+  sigaDocDocuments       SigaDocDocument[] @relation("BusinessSigaDocDocuments")
+  stylists               Stylist[] @relation("BusinessStylists")
+  beautyServices         BeautyService[] @relation("BusinessBeautyServices")
+  bookings               Booking[] @relation("BusinessBookings")
+  availabilitySlots      AvailabilitySlot[] @relation("BusinessAvailabilitySlots")
+  reviews                Review[] @relation("BusinessReviews")
+  serviceProviders       ServiceProvider[] @relation("BusinessServiceProviders")
+  serviceCategories      ServiceCategory[] @relation("BusinessServiceCategories")
+  serviceAppointments    ServiceAppointment[] @relation("BusinessServiceAppointments")
+  serviceSchedules       ServiceSchedule[] @relation("BusinessServiceSchedules")
+  serviceReviews         ServiceReview[] @relation("BusinessServiceReviews")
+  washBays               WashBay[] @relation("BusinessWashBays")
+  washQueueItems         WashQueue[] @relation("BusinessWashQueue")
+  washVehicles           WashVehicle[] @relation("BusinessWashVehicles")
+}
+
+model Driver {
+  id          String   @id @default(cuid())
+  // Add more fields as needed
+  users       User[]   @relation("UserDriver")
+  orders      Order[]  @relation("OrderDriver")
+  bulkPickups BulkPickup[] @relation("OrderDriver")
+  orderRatings OrderRating[] @relation("DriverRatings")
+  // driverLocations removed: model no longer exists
+}
+
+model LoyaltyTransaction {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  points      Int
+  createdAt   DateTime @default(now())
+}
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+// Enums
+enum UserRole {
+  CUSTOMER
+  ADMIN
+  DRIVER
+  STYLIST
+  SERVICE_PROVIDER
+  OPERATOR
+}
+
+enum OrderStatus {
+  PENDING
+  DROPOFF_PENDING
+  DROPOFF_RECEIVED
+  PICKUP_SCHEDULED
+  PICKED_UP
+  WASHING
+  READY
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+
+enum ServiceType {
+  WASH_FOLD
+  IRONING
+  DRY_CLEANING
+}
+
+enum BeautyServiceType {
+  HAIR_CUT
+  HAIR_STYLING
+  HAIR_TREATMENT
+  NAIL_MANICURE
+  NAIL_PEDICURE
+  MAKEUP
+  FACIAL
+  MASSAGE
+  WAXING
+  OTHER
+}
+
+enum ServiceFlowServiceType {
+  PLUMBING
+  ELECTRICAL
+  CARPENTRY
+  CLEANING
+  HEATING_COOLING
+  APPLIANCE_REPAIR
+  TUTORING
+  CONSULTING
+  MAINTENANCE
+  OTHER_SERVICE
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum LoyaltyTransactionType {
+  EARNED
+  REDEEMED
+  BONUS
+  EXPIRED
+}
+
+// Models
+model ApartmentComplex {
+  id              String   @id @default(cuid())
+  name            String
+  address         String
+  city            String
+  postalCode      String
+  contactPerson   String
+  contactPhone    String
+  description     String?
+  discountPercent Int      @default(5)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  residents       Resident[]
+  bulkPickups     BulkPickup[]
+  users           User[] @relation("ResidentComplex")
+
+  @@map("apartment_complexes")
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  customerId      String
+  customer        User        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  businessId      String?
+  business        Business?   @relation("BusinessOrders", fields: [businessId], references: [id], onDelete: SetNull)
+  pickupAddress   String
+  pickupTime      DateTime
+  deliveryAddress String?
+  deliveryTime    DateTime?
+  paymentMethod   String? // 'ONLINE' or 'INSTORE'
+  weightEstimate  Float?
+  price           Float?
+  totalAmount     Float?
+  isPaid          Boolean     @default(false)
+  paidAt          DateTime?
+  paymentReference String?
+  status          OrderStatus @default(PENDING)
+  completedAt     DateTime?
+  driverId        String?
+  driver          Driver?     @relation("OrderDriver", fields: [driverId], references: [id], onDelete: SetNull)
+  createdAt       DateTime    @default(now())
+  notes           String?
+  service         String?
+  pickupType      String? // 'PICKUP' or 'DROPOFF'
+  bulkPickupId    String?
+  bulkPickup      BulkPickup? @relation(fields: [bulkPickupId], references: [id], onDelete: SetNull)
+  orderRating     OrderRating? @relation("OrderRating")
+}
+model User {
+      businesses            Business[] @relation("BusinessUsers")
+      drivers               Driver[]   @relation("UserDriver")
+      loyaltyTransactions   LoyaltyTransaction[]
+      orders                Order[]
+      residents             Resident[]
+      customerOrderRatings  OrderRating[] @relation("CustomerOrderRatings")
+      stylistProfiles       Stylist[]   @relation("StylistProfile")
+      customerBookings      Booking[]   @relation("CustomerBookings")
+    customerReviews        Review[]   @relation("CustomerReviews")
+    serviceProvider        ServiceProvider[]   @relation("ServiceProviderProfile")
+    customerAppointments   ServiceAppointment[]   @relation("CustomerAppointments")
+    customerServiceReviews ServiceReview[]   @relation("CustomerServiceReviews")
+    washQueue              WashQueue[]
+    washVehicles           WashVehicle[]
+    agentForProperties     Property[]
+    propertyApplications   PropertyApplication[]
+  id                String   @id @default(cuid())
+  name              String
+  phone             String   @unique
+  email             String?  @unique
+  password          String
+  role              UserRole
+  address           String?
+  createdAt         DateTime @default(now())
+  loyaltyPoints     Int      @default(0)
+  totalOrdersCount  Int      @default(0)
+  loyaltyTier       String   @default("BRONZE")
+  smsOnly           Boolean  @default(false)
+  referralCode      String?  @unique
+  referredByUserId  String?
+  referredByUser    User?    @relation("UserReferrals", fields: [referredByUserId], references: [id], onDelete: SetNull)
+  referredUsers     User[]   @relation("UserReferrals")
+  referralRewardPaidAt DateTime?
+  
+  // Complex/Apartment fields
+  complexId         String?
+  complex           ApartmentComplex? @relation("ResidentComplex", fields: [complexId], references: [id], onDelete: SetNull)
+  unitNumber        String?
+}
+
+model Resident {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  complexId String
+  complex   ApartmentComplex @relation(fields: [complexId], references: [id], onDelete: Cascade)
+  unitNumber String
+  createdAt DateTime @default(now())
+
+  @@map("residents")
+  @@unique([complexId, unitNumber])
+}
+
+model BulkPickup {
+  id             String   @id @default(cuid())
+  complexId      String
+  complex        ApartmentComplex @relation(fields: [complexId], references: [id], onDelete: Cascade)
+  scheduledDate  DateTime
+  businessId      String?
+  business        Business?   @relation("BusinessOrders", fields: [businessId], references: [id], onDelete: SetNull)
+  driverId        String?
+  driver          Driver?     @relation("OrderDriver", fields: [driverId], references: [id])
+  status         String   @default("SCHEDULED")
+  totalWeight    Float    @default(0)
+  totalOrders    Int      @default(0)
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  orders         Order[]
+
+  @@map("bulk_pickups")
+}
+  
+
+// ============ LAUNDRY EXTENDED MODELS ============
+
+model OrderRating {
+      orderId         String   @unique
+    order           Order    @relation("OrderRating", fields: [orderId], references: [id], onDelete: Cascade)
+    customerId      String
+    customer        User     @relation("CustomerOrderRatings", fields: [customerId], references: [id], onDelete: Cascade)
+    driverId        String?
+    driver          Driver?  @relation("DriverRatings", fields: [driverId], references: [id], onDelete: SetNull)
+    rating          Int      // 1-5 stars
+    comment         String?
+    wouldRecommend  Boolean  @default(true)
+    createdAt       DateTime @default(now())
+    updatedAt       DateTime @updatedAt
+  id              String   @id @default(cuid())
+}
+
+model Booking {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessBookings", fields: [businessId], references: [id], onDelete: Cascade)
+  customerId      String
+  customer        User     @relation("CustomerBookings", fields: [customerId], references: [id], onDelete: Cascade)
+  stylistId       String
+  stylist         Stylist  @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+  serviceId       String
+  service         BeautyService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  bookingDate     DateTime
+  bookingTime     String
+  status          String @default("PENDING") // PENDING, CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED
+  depositAmount   Float?
+  totalAmount     Float
+  isPaid          Boolean  @default(false)
+  paidAt          DateTime?
+  paymentReference String?
+  notes           String?
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  review          Review?
+  sageInvoiceId   String?
+
+  @@map("bookings")
+  @@index([businessId])
+  @@index([customerId])
+  @@index([stylistId])
+  @@index([bookingDate])
+}
+
+model AvailabilitySlot {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessAvailabilitySlots", fields: [businessId], references: [id], onDelete: Cascade)
+  stylistId       String
+  stylist         Stylist  @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+  dayOfWeek       Int      // 0-6 (Sunday-Saturday)
+  startTime       String   // HH:MM
+  endTime         String   // HH:MM
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("availability_slots")
+  @@index([businessId])
+  @@unique([stylistId, dayOfWeek, startTime, endTime])
+}
+
+model Review {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessReviews", fields: [businessId], references: [id], onDelete: Cascade)
+  bookingId       String   @unique
+  booking         Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customerId      String
+  customer        User     @relation("CustomerReviews", fields: [customerId], references: [id], onDelete: Cascade)
+  stylistId       String
+  stylist         Stylist  @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+  rating          Int      // 1-5
+  comment         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("reviews")
+  @@index([businessId])
+  @@index([stylistId])
+  @@index([customerId])
+}
+
+model BeautyPromotion {
+  id              String   @id @default(cuid())
+  title           String
+  description     String?
+  discountPercent Int
+  discountAmount  Float?
+  serviceType     BeautyServiceType?
+  code            String   @unique
+  isActive        Boolean  @default(true)
+  validFrom       DateTime
+  validUntil      DateTime
+  maxUses         Int?
+  currentUses     Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("beauty_promotions")
+}
+
+// ============ SERVICEFLOW MODELS ============
+
+model ServiceProvider {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessServiceProviders", fields: [businessId], references: [id], onDelete: Cascade)
+  userId          String   @unique
+  user            User     @relation("ServiceProviderProfile", fields: [userId], references: [id], onDelete: Cascade)
+  serviceCategories String // JSON array: ["PLUMBING", "ELECTRICAL"]
+  bio             String?
+  profileImage    String?
+  rating          Float    @default(5.0)
+  totalReviews    Int      @default(0)
+  isAvailable     Boolean  @default(true)
+  yearsExperience Int      @default(0)
+  certifications  String?  // JSON array of cert URLs
+  hourlyRate      Float
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  appointments    ServiceAppointment[]
+  schedules       ServiceSchedule[]
+  reviews         ServiceReview[]
+
+  @@map("service_providers")
+  @@index([businessId])
+}
+
+model ServiceCategory {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessServiceCategories", fields: [businessId], references: [id], onDelete: Cascade)
+  name            String
+  serviceType     ServiceFlowServiceType
+  description     String?
+  basePrice       Float?
+  estimatedTime   Int      // in minutes (typical)
+  icon            String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  appointments    ServiceAppointment[]
+
+  @@map("service_categories")
+  @@index([businessId])
+  @@unique([businessId, name])
+}
+
+model ServiceAppointment {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessServiceAppointments", fields: [businessId], references: [id], onDelete: Cascade)
+  customerId      String
+  customer        User     @relation("CustomerAppointments", fields: [customerId], references: [id], onDelete: Cascade)
+  providerId      String
+  provider        ServiceProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  categoryId      String
+  category        ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  appointmentDate DateTime
+  appointmentTime String
+  status          AppointmentStatus @default(PENDING)
+  location        String
+  description     String?
+  estimatedCost   Float?
+  actualCost      Float?
+  isPaid          Boolean  @default(false)
+  paidAt          DateTime?
+  paymentReference String?
+  completedAt     DateTime?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  review          ServiceReview?
+  sageInvoiceId   String?
+
+  @@map("service_appointments")
+  @@index([businessId])
+  @@index([customerId])
+  @@index([providerId])
+  @@index([appointmentDate])
+}
+
+model ServiceSchedule {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessServiceSchedules", fields: [businessId], references: [id], onDelete: Cascade)
+  providerId      String
+  provider        ServiceProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  dayOfWeek       Int      // 0-6 (Sunday-Saturday)
+  startTime       String   // HH:MM
+  endTime         String   // HH:MM
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("service_schedules")
+  @@index([businessId])
+  @@unique([providerId, dayOfWeek, startTime, endTime])
+}
+
+model ServiceReview {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessServiceReviews", fields: [businessId], references: [id], onDelete: Cascade)
+  appointmentId   String   @unique
+  appointment     ServiceAppointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  customerId      String
+  customer        User     @relation("CustomerServiceReviews", fields: [customerId], references: [id], onDelete: Cascade)
+  providerId      String
+  provider        ServiceProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  rating          Int      // 1-5
+  comment         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("service_reviews")
+  @@index([businessId])
+  @@index([providerId])
+  @@index([customerId])
+}
+
+// ============ WASHFLOW MODELS ============
+
+model WashBay {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessWashBays", fields: [businessId], references: [id], onDelete: Cascade)
+  bayNumber       String
+  location        String
+  capacity        Int      // Number of vehicles
+  pricePerHour    Float
+  status          String   @default("AVAILABLE") // AVAILABLE, IN_USE, MAINTENANCE, OFFLINE
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  queueItems      WashQueue[]
+
+  @@map("wash_bays")
+  @@index([businessId])
+  @@unique([businessId, bayNumber])
+}
+
+model WashQueue {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessWashQueue", fields: [businessId], references: [id], onDelete: Cascade)
+  bayId           String?
+  bay             WashBay? @relation(fields: [bayId], references: [id], onDelete: SetNull)
+  customerId      String
+  customer        User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  vehicleId       String?
+  vehicle         WashVehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  queuePosition   Int
+  estimatedDuration Int    // in minutes
+  status          String   @default("WAITING") // WAITING, IN_PROGRESS, COMPLETED, CANCELLED
+  enteredAt       DateTime @default(now())
+  completedAt     DateTime?
+  totalCost       Float
+  collectionRequested Boolean @default(false)
+  collectionAddress String?
+  collectionTime  DateTime?
+  dropoffRequested Boolean @default(false)
+  dropoffAddress  String?
+  dropoffTime     DateTime?
+  customerNotes   String?
+  paymentReference String?
+  isPaid          Boolean  @default(false)
+  paidAt          DateTime?
+  sageInvoiceId   String?
+  notes           String?
+  updatedAt       DateTime @updatedAt
+  
+  @@map("wash_queue")
+  @@index([businessId])
+  @@index([customerId])
+  @@index([status])
+  @@index([enteredAt])
+}
+
+model WashVehicle {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation("BusinessWashVehicles", fields: [businessId], references: [id], onDelete: Cascade)
+  customerId      String
+  customer        User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  licensePlate    String
+  vehicleType     String   // CAR, SUV, VAN, TRUCK
+  make            String
+  model           String
+  year            Int?
+  color           String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  queueItems      WashQueue[]
+
+  @@map("wash_vehicles")
+  @@index([businessId])
+  @@unique([customerId, licensePlate])
+  @@index([customerId])
+}
+
+// ============ ESTATEFLOW MODELS ============
+
+model Property {
+  id              String   @id @default(cuid())
+  address         String
+  city            String
+  postalCode      String?
+  propertyType    String   // APARTMENT, HOUSE, TOWNHOUSE, COMMERCIAL
+  bedrooms        Int?
+  bathrooms       Int?
+  size            Float?   // in m²
+  price           Float
+  description     String?
+  images          String?  // JSON array of image URLs
+  status          String   @default("AVAILABLE") // AVAILABLE, RENTED, SOLD, MAINTENANCE, UNAVAILABLE
+  agentId         String?
+  agent           User?    @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  // Portal Integration Fields
+  propertySource  String?  // PROPERTY24, PRIVATE_PROPERTY, ADDPROP, MANUAL
+  property24Id    String?  @unique // Property24 portal ID
+  property24LastSyncedAt DateTime? // Last sync time from Property24
+  property24ListingUrl String? // Direct URL to listing on Property24
+  privatePropertyId String? @unique // Private Property portal ID
+  privatePropertyLastSyncedAt DateTime? // Last sync time from Private Property
+  privatePropertyListingUrl String? // Direct URL to listing on Private Property
+  addpropId       String?  @unique // AddProp portal ID
+  addpropLastSyncedAt DateTime? // Last sync time from AddProp
+  addpropListingUrl String? // Direct URL to listing on AddProp
+  
+  leads           PropertyLead[]
+  showings        PropertyShowing[]
+  applications    PropertyApplication[]
+
+  @@map("properties")
+  @@index([agentId])
+  @@index([status])
+  @@index([propertyType])
+  @@index([property24Id])
+  @@index([privatePropertyId])
+  @@index([addpropId])
+  @@index([propertySource])
+}
+
+model PropertyLead {
+  id              String   @id @default(cuid())
+  propertyId      String
+  property        Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  status          String   @default("NEW") // NEW, CONTACTED, VIEWING_SCHEDULED, VIEWING_COMPLETED, OFFER_MADE, CLOSED, LOST
+  source          String?  // PROPERTY24, PRIVATE_PROPERTY, Website, Social, Referral, etc.
+  notes           String?
+  scoreValue      Int      @default(0) // Lead scoring
+  lastContacted   DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  // Portal Integration Fields
+  property24LeadId String? // Lead ID from Property24
+  privatePropertyInquiryId String? // Inquiry ID from Private Property
+  
+  showings        PropertyShowing[]
+
+  @@map("property_leads")
+  @@index([propertyId])
+  @@index([status])
+  @@index([source])
+  @@index([createdAt])
+}
+
+model PropertyShowing {
+  id              String   @id @default(cuid())
+  propertyId      String
+  property        Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  leadId          String
+  lead            PropertyLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  showingDate     String   // YYYY-MM-DD
+  showingTime     String   // HH:MM
+  attendee        String?
+  feedback        String?
+  status          String   @default("SCHEDULED") // SCHEDULED, COMPLETED, CANCELLED, NO_SHOW
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("property_showings")
+  @@index([propertyId])
+  @@index([leadId])
+  @@index([status])
+}
+
+model PropertyApplication {
+  id              String   @id @default(cuid())
+  propertyId      String
+  property        Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  customerId      String
+  customer        User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  applicationType String   // RENTAL, PURCHASE
+  monthlyIncome   Float?
+  employmentStatus String?
+  references      String?  // JSON array
+  status          String   @default("PENDING") // PENDING, APPROVED, REJECTED, WITHDRAWN
+  approvedAt      DateTime?
+  approvedBy      String?
+  rejectionReason String?
+  sageInvoiceId   String?  // For purchase deposits
+  notes           String?
+  appliedAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("property_applications")
+  @@index([customerId])
+  @@index([propertyId])
+  @@index([status])
+}
+
+// ============ PAYMENT NOTIFICATION MODEL ============
+model PaymentNotification {
+  id              String   @id @default(cuid())
+  business        Business @relation("BusinessPaymentNotifications", fields: [businessId], references: [id], onDelete: Cascade)
+  businessId      String
+  orderId         String?  // Optional - can be linked to Order if exists
+  paymentGateway  String   // "PAYFAST", "VODAPAY", "PAYSTACK", "CAPITEC"
+  eventType       String   // "PAYMENT_SUCCESS", "PAYMENT_FAILED", "PAYMENT_PENDING", "REFUND_SUCCESS", "REFUND_FAILED"
+  transactionId   String?  // Gateway transaction ID
+  amount          Float?
+  currency        String   @default("ZAR")
+  status          String   @default("PENDING") // PENDING, NOTIFIED, FAILED
+  rawData         String?  // JSON of full webhook response
+  errorMessage    String?
+  notifiedAt      DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("payment_notifications")
+  @@index([businessId])
+  @@index([orderId])
+  @@index([paymentGateway])
+  @@index([eventType])
+  @@index([createdAt])
+  @@index([status])
+}
+
+// Example multi-vertical models for ZULA
+
+// ============ SIGADOC MODELS ============
+
+model SigaDocDocument {
+  id            String   @id @default(cuid())
+  businessId    String
+  business      Business @relation("BusinessSigaDocDocuments", fields: [businessId], references: [id], onDelete: Cascade)
+  title         String
+  type          String   // personal_witness | delivery_note
+  status        String   @default("pending") // pending | partial | complete | rejected
+  originalPdfUrl String?
+  signedPdfUrl  String?
+  metadata      String?
+  createdAt     DateTime @default(now())
+  completedAt   DateTime?
+  updatedAt     DateTime @updatedAt
+
+  signers       SigaDocSigner[]
+  auditEvents   SigaDocAuditEvent[]
+  deliveryNote  SigaDocDeliveryNote?
+
+  @@map("sigadoc_documents")
+  @@index([businessId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model SigaDocSigner {
+  id             String   @id @default(cuid())
+  documentId     String
+  document       SigaDocDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  name           String
+  email          String?
+  phone          String?
+  role           String   // initiator | witness | recipient | driver
+  channel        String   // whatsapp | email
+  status         String   @default("pending") // pending | otp_sent | otp_verified | signed | rejected
+  otpCode        String?
+  otpExpiresAt   DateTime?
+  otpVerifiedAt  DateTime?
+  signatureData  String?
+  signedAt       DateTime?
+  ipAddress      String?
+  userAgent      String?
+  orderIndex     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  auditEvents    SigaDocAuditEvent[]
+
+  @@map("sigadoc_signers")
+  @@index([documentId])
+  @@index([status])
+}
+
+model SigaDocAuditEvent {
+  id          String   @id @default(cuid())
+  documentId  String
+  document    SigaDocDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  signerId    String?
+  signer      SigaDocSigner? @relation(fields: [signerId], references: [id], onDelete: SetNull)
+  eventType   String
+  description String?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@map("sigadoc_audit_events")
+  @@index([documentId])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model SigaDocDeliveryNote {
+  id               String   @id @default(cuid())
+  documentId       String   @unique
+  document         SigaDocDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  deliveryNumber   String   @unique
+  supplierName     String?
+  supplierAddress  String?
+  recipientName    String?
+  recipientAddress String?
+  deliveryDate     DateTime?
+  items            String?
+  vehicleReg       String?
+  driverName       String?
+  notes            String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("sigadoc_delivery_notes")
+  @@index([deliveryNumber])
+}
+

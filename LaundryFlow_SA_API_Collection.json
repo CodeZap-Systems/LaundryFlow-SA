@@ -1,0 +1,236 @@
+{
+  "info": {
+    "name": "LaundryFlow SA - Complete Order Flow",
+    "description": "End-to-end API testing from order creation to completion with load shedding, loyalty, and notifications",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1️⃣ AUTHENTICATION",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "http://localhost:3000/api/auth/register", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "auth", "register"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Thandi Mkhize\",\n  \"phone\": \"0851234567\",\n  \"password\": \"secure123\",\n  \"role\": \"CUSTOMER\",\n  \"address\": \"123 Main Street, Johannesburg\"\n}\n"
+            },
+            "description": "Create a new customer account"
+          }
+        },
+        {
+          "name": "Login Customer",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "http://localhost:3000/api/auth/login", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "auth", "login"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0851234567\",\n  \"password\": \"secure123\"\n}\n"
+            },
+            "description": "Login and get JWT token (save token for next requests)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2️⃣ LOAD SHEDDING CHECK",
+      "item": [
+        {
+          "name": "Get Current Load Shedding Stage",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "http://localhost:3000/api/scheduling/current-stage", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "scheduling", "current-stage"]},
+            "description": "Check if there's active load shedding (Stage 0-8)"
+          }
+        },
+        {
+          "name": "Get Available Time Slots (Today)",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "http://localhost:3000/api/scheduling/available-slots?date=2026-03-07", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "scheduling", "available-slots"], "query": [{"key": "date", "value": "2026-03-07"}]},
+            "description": "Get available pickup slots accounting for load shedding"
+          }
+        },
+        {
+          "name": "Get 7-Day Load Shedding Outlook",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "http://localhost:3000/api/scheduling/weekly-outlook", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "scheduling", "weekly-outlook"]},
+            "description": "Show admin 7-day forecast of outages"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3️⃣ CREATE ORDER",
+      "item": [
+        {
+          "name": "Create New Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer YOUR_JWT_TOKEN"}
+            ],
+            "url": {"raw": "http://localhost:3000/api/orders", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "orders"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"USER_ID_FROM_REGISTER\",\n  \"service\": \"WASH_FOLD\",\n  \"pickupAddress\": \"123 Main Street, Johannesburg\",\n  \"pickupTime\": \"2026-03-07T14:00:00Z\",\n  \"weight\": 5.5,\n  \"price\": 185\n}\n"
+            },
+            "description": "Customer creates new laundry order with available time slot"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4️⃣ LOYALTY & REWARDS",
+      "item": [
+        {
+          "name": "Get Loyalty Summary",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer YOUR_JWT_TOKEN"}],
+            "url": {"raw": "http://localhost:3000/api/loyalty/summary?userId=USER_ID", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "loyalty", "summary"], "query": [{"key": "userId", "value": "USER_ID"}]},
+            "description": "Get customer's loyalty points, tier, and rewards"
+          }
+        },
+        {
+          "name": "Award Points on Order Completion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer YOUR_JWT_TOKEN"}
+            ],
+            "url": {"raw": "http://localhost:3000/api/loyalty/award-points", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "loyalty", "award-points"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"USER_ID\",\n  \"orderId\": \"ORDER_ID\",\n  \"amount\": 185\n}\n"
+            },
+            "description": "1 point per Rand spent - sent when order is completed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5️⃣ ORDER LIFECYCLE",
+      "item": [
+        {
+          "name": "Update Order Status: PICKED_UP",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer YOUR_JWT_TOKEN"}
+            ],
+            "url": {"raw": "http://localhost:3000/api/orders/ORDER_ID", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "orders", "ORDER_ID"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PICKED_UP\"\n}\n"
+            },
+            "description": "Driver picks up laundry → SMS/WhatsApp notification sent"
+          }
+        },
+        {
+          "name": "Update Order Status: WASHING",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer YOUR_JWT_TOKEN"}
+            ],
+            "url": {"raw": "http://localhost:3000/api/orders/ORDER_ID", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "orders", "ORDER_ID"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"WASHING\"\n}\n"
+            },
+            "description": "Laundry is being processed"
+          }
+        },
+        {
+          "name": "Update Order Status: READY",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer YOUR_JWT_TOKEN"}
+            ],
+            "url": {"raw": "http://localhost:3000/api/orders/ORDER_ID", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "orders", "ORDER_ID"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"READY\"\n}\n"
+            },
+            "description": "Laundry is clean and ready → Notification sent"
+          }
+        },
+        {
+          "name": "Update Order Status: OUT_FOR_DELIVERY",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer YOUR_JWT_TOKEN"}
+            ],
+            "url": {"raw": "http://localhost:3000/api/orders/ORDER_ID", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "orders", "ORDER_ID"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"OUT_FOR_DELIVERY\"\n}\n"
+            },
+            "description": "Driver heading to customer for delivery"
+          }
+        },
+        {
+          "name": "Update Order Status: COMPLETED",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer YOUR_JWT_TOKEN"}
+            ],
+            "url": {"raw": "http://localhost:3000/api/orders/ORDER_ID", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "orders", "ORDER_ID"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}\n"
+            },
+            "description": "Order delivered! Loyalty points awarded now"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6️⃣ LOAD SHEDDING RESCHEDULE",
+      "item": [
+        {
+          "name": "Auto-Reschedule Affected Orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer ADMIN_JWT_TOKEN"}
+            ],
+            "url": {"raw": "http://localhost:3000/api/scheduling/reschedule-affected", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "scheduling", "reschedule-affected"]},
+            "description": "Admin/cron: Find orders in outage windows and reschedule + notify customers"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7️⃣ NOTIFICATIONS LOG",
+      "item": [
+        {
+          "name": "Get All Notifications Sent",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer ADMIN_JWT_TOKEN"}],
+            "url": {"raw": "http://localhost:3000/api/notifications/log", "protocol": "http", "host": ["localhost"], "port": ["3000"], "path": ["api", "notifications", "log"]},
+            "description": "View all SMS/WhatsApp sent to customers"
+          }
+        }
+      ]
+    }
+  ]
+}
